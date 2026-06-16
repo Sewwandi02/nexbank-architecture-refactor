@@ -1,23 +1,26 @@
 package controller;
 
 import model.Customer;
-import services.UserService;
-import view.*;
+import services.IUserService;
+import services.IAdminService;
+import services.IReportService;
+import view.WithdrawMoneyView;
 
 import javax.swing.*;
 import java.math.BigDecimal;
 
 public class WithdrawMoneyController {
 
-    private WithdrawMoneyView view;
-    private Customer customer;
-    private UserService userService;
-    private CustomerDashboardController dashboardController;
+    private final WithdrawMoneyView view;
+    private final Customer customer;
+    private final IUserService userService;
+    private final CustomerDashboardController dashboardController;
 
-    public WithdrawMoneyController(WithdrawMoneyView view, Customer customer, CustomerDashboardController dashboardController) {
+    public WithdrawMoneyController(WithdrawMoneyView view, Customer customer, CustomerDashboardController dashboardController,
+                                   IUserService userService, IAdminService adminService, IReportService reportService) {
         this.view = view;
         this.customer = customer;
-        this.userService = new UserService();
+        this.userService = userService;
         this.dashboardController = dashboardController;
 
         initializeActions();
@@ -26,9 +29,8 @@ public class WithdrawMoneyController {
     }
 
     private void initializeActions() {
-
-        view.withdrawBtn.addActionListener(e -> {
-            String amountText = view.amountField.getText().trim();
+        view.addWithdrawBtnListener(e -> {
+            String amountText = view.getAmountText();
 
             if (amountText.isEmpty()) {
                 JOptionPane.showMessageDialog(view.getFrame(), "Please enter an amount");
@@ -42,14 +44,8 @@ public class WithdrawMoneyController {
                 if (success) {
                     JOptionPane.showMessageDialog(view.getFrame(),
                             "Withdrawal Successful\nNew Balance: " + customer.getAccount().getBalance());
-
-                    // Close Withdraw window
                     view.getFrame().dispose();
-
-                    // Reopen dashboard with updated balance
-                    CustomerDashboardView dashboardView = new CustomerDashboardView();
-                    new CustomerDashboardController(dashboardView, customer);
-
+                    dashboardController.showDashboard();
                 } else {
                     JOptionPane.showMessageDialog(view.getFrame(), "Withdrawal failed (DB error)");
                 }
@@ -61,11 +57,9 @@ public class WithdrawMoneyController {
             }
         });
 
-        view.backBtn.addActionListener(e -> {
+        view.addBackBtnListener(e -> {
             view.getFrame().dispose();
-            // Reopen dashboard without making a transaction
-            CustomerDashboardView dashboardView = new CustomerDashboardView();
-            new CustomerDashboardController(dashboardView, customer);
+            dashboardController.showDashboard();
         });
     }
 }

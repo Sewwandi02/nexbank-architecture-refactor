@@ -3,12 +3,13 @@ package view;
 import model.Customer;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class WithdrawMoneyView extends BaseView {
 
-    public JTextField amountField = new JTextField();
-    public JButton withdrawBtn = new JButton("Withdraw");
-    public JButton backBtn = new JButton("Back");
+    private final JTextField amountField = new JTextField();
+    private final JButton withdrawBtn = new JButton("Withdraw");
+    private final JButton backBtn = new JButton("Back");
 
     public WithdrawMoneyView(Customer customer) {
         super("Withdraw Money");
@@ -49,5 +50,17 @@ public class WithdrawMoneyView extends BaseView {
         mainPanel.add(withdrawBtn);
         mainPanel.add(Box.createVerticalStrut(15));
         mainPanel.add(backBtn);
+    }
+
+    public String getAmountText() {
+        return amountField.getText().trim();
+    }
+
+    public void addWithdrawBtnListener(ActionListener l) {
+        withdrawBtn.addActionListener(l);
+    }
+
+    public void addBackBtnListener(ActionListener l) {
+        backBtn.addActionListener(l);
     }
 }

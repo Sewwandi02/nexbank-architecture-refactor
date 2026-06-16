@@ -2,27 +2,27 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.math.BigDecimal;
 
 public class CustomerDashboardView extends BaseView {
 
-    public JButton transferBtn = new JButton("Transfer Money");
-    public JButton depositBtn = new JButton("Deposit Money");
-    public JButton withdrawBtn = new JButton("Withdraw Money");
-    public JButton statementBtn = new JButton("Request Statement");
-    public JButton backBtn = new JButton("Back");
+    private final JButton transferBtn = new JButton("Transfer Money");
+    private final JButton depositBtn = new JButton("Deposit Money");
+    private final JButton withdrawBtn = new JButton("Withdraw Money");
+    private final JButton statementBtn = new JButton("Request Statement");
+    private final JButton backBtn = new JButton("Back");
 
-    public JLabel nameLabel = new JLabel("");
-    public JLabel balanceLabel = new JLabel(""); // For account balance
+    private final JLabel nameLabel = new JLabel("");
+    private final JLabel balanceLabel = new JLabel("");
 
     public CustomerDashboardView() {
         super("Customer Dashboard");
-        initializeComponents(); // safe now
+        initializeComponents();
     }
 
     @Override
     protected void initializeComponents() {
-
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(150, 400, 150, 400));
 
@@ -69,7 +69,29 @@ public class CustomerDashboardView extends BaseView {
         nameLabel.setText(name);
     }
 
+    @SuppressWarnings("deprecation")
     public void setBalance(BigDecimal balance) {
         balanceLabel.setText("Balance: ₹ " + balance.setScale(2, BigDecimal.ROUND_HALF_UP));
+    }
+
+    // Action listener subscription methods
+    public void addTransferBtnListener(ActionListener l) {
+        transferBtn.addActionListener(l);
+    }
+
+    public void addDepositBtnListener(ActionListener l) {
+        depositBtn.addActionListener(l);
+    }
+
+    public void addWithdrawBtnListener(ActionListener l) {
+        withdrawBtn.addActionListener(l);
+    }
+
+    public void addStatementBtnListener(ActionListener l) {
+        statementBtn.addActionListener(l);
+    }
+
+    public void addBackBtnListener(ActionListener l) {
+        backBtn.addActionListener(l);
     }
 }

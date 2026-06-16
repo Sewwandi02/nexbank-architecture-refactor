@@ -3,35 +3,45 @@ package controller;
 import model.Account;
 import model.Admin;
 import model.Customer;
-import services.UserService;
+import services.IUserService;
+import services.IAdminService;
+import services.IReportService;
 import view.AdminDashboardView;
 import view.CustomerDashboardView;
 import view.LoginView;
 
 import javax.swing.*;
-import java.math.BigDecimal;
 
 public class LoginController {
 
-    private LoginView view;
-    private UserService service;
-    private String userType; // "CUSTOMER" or "ADMIN"
+    private final LoginView view;
+    private final String userType; // "CUSTOMER" or "ADMIN"
+    private final IUserService userService;
+    private final IAdminService adminService;
+    private final IReportService reportService;
 
-    public LoginController(LoginView view, String userType) {
+    public LoginController(LoginView view, String userType, IUserService userService, IAdminService adminService, IReportService reportService) {
         this.view = view;
-        this.service = new UserService();
         this.userType = userType;
+        this.userService = userService;
+        this.adminService = adminService;
+        this.reportService = reportService;
 
-// Register / Sign Up button
-        view.registerBtn.addActionListener(e -> {
-            // Collect fields from the registration panel
-            String name = view.regNameField.getText().trim();
-            String nic = view.regNicField.getText().trim();
-            String email = view.regEmailField.getText().trim();
-            String username = view.regUserField.getText().trim();
-            String address = view.regAddressField.getText().trim();
-            String accNo = view.regAccNoField.getText().trim();
-            String password = new String(view.regPassField.getPassword()).trim();
+        initializeActions();
+        
+        view.getFrame().setVisible(true);
+    }
+
+    private void initializeActions() {
+        // Register / Sign Up button
+        view.addRegisterBtnListener(e -> {
+            String name = view.getRegName();
+            String nic = view.getRegNic();
+            String email = view.getRegEmail();
+            String username = view.getRegUser();
+            String address = view.getRegAddress();
+            String accNo = view.getRegAccNo();
+            String password = view.getRegPassword();
 
             if (name.isEmpty() || email.isEmpty() || password.isEmpty() || accNo.isEmpty() || nic.isEmpty() || username.isEmpty() || address.isEmpty()) {
                 JOptionPane.showMessageDialog(view.getFrame(), "Please fill in all required fields");
@@ -46,23 +56,22 @@ public class LoginController {
             customer.setAddress(address);
             customer.setPassword(password);
             customer.setRole("CUSTOMER");
-            // Account
             customer.setAccount(new Account());
 
-            boolean success = service.registerCustomer(customer);
+            boolean success = userService.registerCustomer(customer);
 
             if (success) {
                 JOptionPane.showMessageDialog(view.getFrame(), "Registration successful!");
-                view.cardLayout.show(view.mainContainer, "LOGIN"); // Switch to login panel
+                view.showLoginCard();
             } else {
                 JOptionPane.showMessageDialog(view.getFrame(), "Registration failed. Try again.");
             }
         });
 
         // Login button
-        view.loginBtn.addActionListener(e -> {
-            String email = view.loginEmailField.getText().trim();
-            String pass = new String(view.loginPassField.getPassword()).trim();
+        view.addLoginBtnListener(e -> {
+            String email = view.getLoginEmail();
+            String pass = view.getLoginPassword();
 
             if (email.isEmpty() || pass.isEmpty()) {
                 JOptionPane.showMessageDialog(view.getFrame(), "Please fill all fields");
@@ -70,30 +79,33 @@ public class LoginController {
             }
 
             if (userType.equals("CUSTOMER")) {
-                // Customer login via DB
-                Customer customer = service.loginUser(email, pass);
+                Customer customer = userService.loginUser(email, pass);
                 if (customer != null) {
                     CustomerDashboardView dashboardView = new CustomerDashboardView();
-                    new CustomerDashboardController(dashboardView, customer);
+                    new CustomerDashboardController(dashboardView, customer, userService, adminService, reportService);
                     view.getFrame().dispose();
                 } else {
                     JOptionPane.showMessageDialog(view.getFrame(), "Invalid email or password");
                 }
             } else if (userType.equals("ADMIN")) {
-                // Hardcoded admin login
-                String hardcodedEmail = "admin@nexbank.com";
-                String hardcodedPass = "admin123";
-
-                if (email.equals(hardcodedEmail) && pass.equals(hardcodedPass)) {
-                    Admin admin = new Admin(1, "System Admin", hardcodedEmail, "admin", "ADMIN");
-                    new AdminDashboardController(admin, new AdminDashboardView());
+                // Check if admin is database registered or fallback to hardcoded
+                Admin admin = adminService.login(email, pass);
+                if (admin == null) {
+                    String hardcodedEmail = "admin@nexbank.com";
+                    String hardcodedPass = "admin123";
+                    if (email.equals(hardcodedEmail) && pass.equals(hardcodedPass)) {
+                        admin = new Admin(1, "System Admin", hardcodedEmail, "admin", "ADMIN");
+                    }
+                }
+                
+                if (admin != null) {
+                    AdminDashboardView dashboardView = new AdminDashboardView();
+                    new AdminDashboardController(admin, dashboardView, userService, adminService, reportService);
                     view.getFrame().dispose();
                 } else {
                     JOptionPane.showMessageDialog(view.getFrame(), "Invalid admin email or password");
                 }
             }
         });
-
-        view.getFrame().setVisible(true);
     }
 }

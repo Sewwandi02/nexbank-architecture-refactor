@@ -2,35 +2,42 @@ package controller;
 
 import model.Admin;
 import model.Customer;
-import services.UserService;
+import services.IUserService;
+import services.IAdminService;
+import services.IReportService;
 import view.AdminDashboardView;
 import view.WelcomeScreenView;
 
-import java.sql.*;
-
 public class AdminDashboardController {
 
-    private AdminDashboardView view;
-    private Admin admin;
+    private final AdminDashboardView view;
+    private final Admin admin;
+    private final IUserService userService;
+    private final IAdminService adminService;
+    private final IReportService reportService;
 
-    public AdminDashboardController(Admin admin, AdminDashboardView view) {
+    public AdminDashboardController(Admin admin, AdminDashboardView view, IUserService userService, IAdminService adminService, IReportService reportService) {
         this.admin = admin;
         this.view = view;
+        this.userService = userService;
+        this.adminService = adminService;
+        this.reportService = reportService;
 
-        // Load stats from DB
+        // Load stats from injected service
         loadStats();
 
         // Back button
-        view.backBtn.addActionListener(e -> {
+        view.addBackBtnListener(e -> {
+            WelcomeScreenView welcomeView = new WelcomeScreenView();
+            new WelcomeScreenController(welcomeView, userService, adminService, reportService);
             view.getFrame().dispose();
-            new WelcomeScreenView();
         });
 
         // Search customer by account number
-        view.searchBtn.addActionListener(e -> {
-            String accNo = view.searchField.getText().trim();
+        view.addSearchBtnListener(e -> {
+            String accNo = view.getSearchQuery();
             if (accNo.isEmpty()) {
-                view.resultArea.setText("Please enter an account number.");
+                view.setResultText("Please enter an account number.");
             } else {
                 searchCustomerByAccount(accNo);
             }
@@ -39,39 +46,14 @@ public class AdminDashboardController {
         view.getFrame().setVisible(true);
     }
 
-    // database methods...
     private void loadStats() {
-        try (Connection conn = DriverManager.getConnection(
-                "jdbc:sqlserver://localhost;databaseName=bank_db;integratedSecurity=true")) {
-
-            Statement stmt = conn.createStatement();
-
-            // Total customers
-            ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM Customer");
-            if (rs.next()) view.setTotalCustomers(rs.getInt(1));
-
-            // Active accounts
-            rs = stmt.executeQuery("SELECT COUNT(*) FROM Account WHERE status='active'");
-            if (rs.next()) view.setActiveAccounts(rs.getInt(1));
-
-            // Total transactions
-            rs = stmt.executeQuery("SELECT COUNT(*) FROM [Transaction]");
-            if (rs.next()) view.setTotalTransactions(rs.getInt(1));
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        view.setTotalCustomers(adminService.getTotalCustomers());
+        view.setActiveAccounts(adminService.getActiveAccountsCount());
+        view.setTotalTransactions(adminService.getTotalTransactionsCount());
     }
 
     private void searchCustomerByAccount(String accNo) {
-        if (accNo.isEmpty()) {
-            view.resultArea.setText("Please enter an account number.");
-            return;
-        }
-
-        // Use the service to fetch customer
-        UserService service = new UserService();
-        Customer customer = service.getCustomerByAccountNumber(accNo);
+        Customer customer = userService.getCustomerByAccountNumber(accNo);
 
         if (customer != null && customer.getAccount() != null) {
             String info = String.format(
@@ -82,9 +64,9 @@ public class AdminDashboardController {
                     customer.getAccount().getBalance(),
                     customer.getAccount().getStatus()
             );
-            view.resultArea.setText(info);
+            view.setResultText(info);
         } else {
-            view.resultArea.setText("No customer found with account number: " + accNo);
+            view.setResultText("No customer found with account number: " + accNo);
         }
     }
 }

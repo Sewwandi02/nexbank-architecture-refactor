@@ -2,32 +2,29 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class AdminDashboardView extends BaseView {
 
-    // Search components
-    public JTextField searchField = new JTextField();
-    public JButton searchBtn = new JButton("Search Customer");
-    public JButton backBtn = new JButton("Back");
-    public JTextArea resultArea = new JTextArea(6, 30);
+    private final JTextField searchField = new JTextField();
+    private final JButton searchBtn = new JButton("Search Customer");
+    private final JButton backBtn = new JButton("Back");
+    private final JTextArea resultArea = new JTextArea(6, 30);
 
-    // Stats labels
-    public JLabel totalCustomersLabel = new JLabel("Total Customers: 0");
-    public JLabel activeAccountsLabel = new JLabel("Active Accounts: 0");
-    public JLabel totalTransactionsLabel = new JLabel("Total Transactions: 0");
+    private final JLabel totalCustomersLabel = new JLabel("Total Customers: 0");
+    private final JLabel activeAccountsLabel = new JLabel("Active Accounts: 0");
+    private final JLabel totalTransactionsLabel = new JLabel("Total Transactions: 0");
 
-    // Title
-    public JLabel titleLabel = new JLabel("Admin Dashboard");
-    public JLabel subLabel = new JLabel("Search and manage customers by account number");
+    private final JLabel titleLabel = new JLabel("Admin Dashboard");
+    private final JLabel subLabel = new JLabel("Search and manage customers by account number");
 
     public AdminDashboardView() {
         super("Admin Dashboard");
-        initializeComponents(); // safe now
+        initializeComponents();
     }
 
     @Override
     protected void initializeComponents() {
-
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(80, 350, 80, 350));
 
@@ -94,5 +91,21 @@ public class AdminDashboardView extends BaseView {
 
     public void setTotalTransactions(int total) {
         totalTransactionsLabel.setText("Total Transactions: " + total);
+    }
+
+    public String getSearchQuery() {
+        return searchField.getText().trim();
+    }
+
+    public void setResultText(String text) {
+        resultArea.setText(text);
+    }
+
+    public void addSearchBtnListener(ActionListener l) {
+        searchBtn.addActionListener(l);
+    }
+
+    public void addBackBtnListener(ActionListener l) {
+        backBtn.addActionListener(l);
     }
 }

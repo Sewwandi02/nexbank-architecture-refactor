@@ -1,19 +1,23 @@
 package view;
 
 import model.Customer;
+import model.Transaction;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ActionListener;
+import java.util.List;
 
 public class RequestStatementView extends BaseView {
 
-    public JTextField accountField = new JTextField();
-    public JTextField fromDateField = new JTextField();
-    public JTextField toDateField = new JTextField();
-    public JButton requestBtn = new JButton("Generate Statement");
-    public JButton backBtn = new JButton("Back");
+    private final JTextField accountField = new JTextField();
+    private final JTextField fromDateField = new JTextField();
+    private final JTextField toDateField = new JTextField();
+    private final JButton requestBtn = new JButton("Generate Statement");
+    private final JButton backBtn = new JButton("Back");
 
-    private Customer customer;
+    private final Customer customer;
 
     public RequestStatementView(Customer customer) {
         super("Request Statement");
@@ -52,7 +56,7 @@ public class RequestStatementView extends BaseView {
 
         JButton[] buttons = {requestBtn, backBtn};
         for (JButton btn : buttons) {
-            styleButton(btn, 200, 40); // use BaseView button styling
+            styleButton(btn, 200, 40);
         }
 
         mainPanel.add(Box.createVerticalStrut(40));
@@ -71,5 +75,58 @@ public class RequestStatementView extends BaseView {
         mainPanel.add(backBtn);
 
         frame.setContentPane(mainPanel);
+    }
+
+    public String getFromDate() {
+        return fromDateField.getText().trim();
+    }
+
+    public String getToDate() {
+        return toDateField.getText().trim();
+    }
+
+    public void addRequestBtnListener(ActionListener l) {
+        requestBtn.addActionListener(l);
+    }
+
+    public void addBackBtnListener(ActionListener l) {
+        backBtn.addActionListener(l);
+    }
+
+    public void showStatementTable(List<Transaction> transactions) {
+        if (transactions.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "No transactions found for this period.");
+            return;
+        }
+
+        String[] columns = {"ID", "Type", "Amount", "Description", "Target Acc", "Date/Time"};
+        Object[][] data = new Object[transactions.size()][columns.length];
+
+        for (int i = 0; i < transactions.size(); i++) {
+            Transaction t = transactions.get(i);
+            data[i][0] = t.getTransactionId();
+            data[i][1] = t.getType();
+            data[i][2] = t.getAmount();
+            data[i][3] = t.getDescription();
+            data[i][4] = t.getTargetAccId() != null ? t.getTargetAccId() : "-";
+            data[i][5] = t.getCreatedAt();
+        }
+
+        JTable table = new JTable(new DefaultTableModel(data, columns));
+        table.setAutoCreateRowSorter(true);
+        table.setFillsViewportHeight(true);
+
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setPreferredSize(new Dimension(800, 400));
+
+        JFrame reportFrame = new JFrame("Bank Statement");
+        reportFrame.setSize(900, 500);
+        reportFrame.setLocationRelativeTo(null);
+        reportFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        JPanel panel = new JPanel();
+        panel.add(scrollPane);
+        reportFrame.add(panel);
+        reportFrame.setVisible(true);
     }
 }

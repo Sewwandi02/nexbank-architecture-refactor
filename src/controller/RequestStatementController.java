@@ -1,48 +1,48 @@
 package controller;
 
 import model.Customer;
-import services.ReportService;
+import model.Transaction;
+import services.IReportService;
 import view.RequestStatementView;
 
 import javax.swing.*;
+import java.util.List;
 
 public class RequestStatementController {
 
     private final RequestStatementView view;
-    private final ReportService reportService;
+    private final IReportService reportService;
     private final Customer customer;
-    private final JFrame dashboardFrame; // original dashboard frame
+    private final CustomerDashboardController dashboardController;
 
-    public RequestStatementController(RequestStatementView view, Customer customer, JFrame dashboardFrame) {
+    public RequestStatementController(RequestStatementView view, Customer customer, CustomerDashboardController dashboardController, IReportService reportService) {
         this.view = view;
         this.customer = customer;
-        this.dashboardFrame = dashboardFrame;
-        this.reportService = new ReportService();
+        this.dashboardController = dashboardController;
+        this.reportService = reportService;
 
         initializeActions();
+
         view.getFrame().setVisible(true);
-        dashboardFrame.setVisible(false); // hide dashboard while in statement view
     }
 
     private void initializeActions() {
-        // Request Statement Button
-        view.requestBtn.addActionListener(e -> {
-            String fromDate = view.fromDateField.getText().trim();
-            String toDate = view.toDateField.getText().trim();
+        view.addRequestBtnListener(e -> {
+            String fromDate = view.getFromDate();
+            String toDate = view.getToDate();
 
             if (fromDate.isEmpty() || toDate.isEmpty()) {
                 JOptionPane.showMessageDialog(view.getFrame(), "Please fill all fields");
                 return;
             }
 
-            // Show the statement in a table
-            reportService.showStatement(customer, fromDate, toDate);
+            List<Transaction> transactions = reportService.getTransactions(customer, fromDate, toDate);
+            view.showStatementTable(transactions);
         });
 
-        // Back Button
-        view.backBtn.addActionListener(e -> {
-            dashboardFrame.setVisible(true); // show the original dashboard
-            view.getFrame().dispose(); // close the statement view
+        view.addBackBtnListener(e -> {
+            view.getFrame().dispose();
+            dashboardController.showDashboard();
         });
     }
 }

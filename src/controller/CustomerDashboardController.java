@@ -1,21 +1,27 @@
 package controller;
 
 import model.Customer;
-import services.UserService;
+import services.IUserService;
+import services.IAdminService;
+import services.IReportService;
 import view.*;
 
 import java.math.BigDecimal;
 
 public class CustomerDashboardController {
 
-    private CustomerDashboardView view;
-    private Customer customer;
-    private UserService userService;
+    private final CustomerDashboardView view;
+    private final Customer customer;
+    private final IUserService userService;
+    private final IAdminService adminService;
+    private final IReportService reportService;
 
-    public CustomerDashboardController(CustomerDashboardView view, Customer customer) {
+    public CustomerDashboardController(CustomerDashboardView view, Customer customer, IUserService userService, IAdminService adminService, IReportService reportService) {
         this.view = view;
         this.customer = customer;
-        this.userService = new UserService();
+        this.userService = userService;
+        this.adminService = adminService;
+        this.reportService = reportService;
 
         initializeView();
         initializeActions();
@@ -29,50 +35,47 @@ public class CustomerDashboardController {
     }
 
     private void initializeActions() {
-
         // Deposit Button
-        view.depositBtn.addActionListener(e -> {
+        view.addDepositBtnListener(e -> {
             DepositeMoneyView depositView = new DepositeMoneyView();
-            new DepositMoneyController(depositView, customer, this);
+            new DepositMoneyController(depositView, customer, this, userService);
             view.getFrame().setVisible(false);
         });
 
         // Withdraw Button
-        view.withdrawBtn.addActionListener(e -> {
+        view.addWithdrawBtnListener(e -> {
             WithdrawMoneyView withdrawView = new WithdrawMoneyView(customer);
-            new WithdrawMoneyController(withdrawView, customer, this);
+            new WithdrawMoneyController(withdrawView, customer, this, userService, adminService, reportService);
             view.getFrame().setVisible(false);
         });
 
         // Transfer Button
-        view.transferBtn.addActionListener(e -> {
+        view.addTransferBtnListener(e -> {
             TransferMoneyView transferView = new TransferMoneyView(customer);
-            new TransferMoneyController(transferView, customer, this);
+            new TransferMoneyController(transferView, customer, this, userService, adminService, reportService);
             view.getFrame().setVisible(false);
         });
 
-// Request Statement Button
-        view.statementBtn.addActionListener(e -> {
+        // Request Statement Button
+        view.addStatementBtnListener(e -> {
             RequestStatementView statementView = new RequestStatementView(customer);
-            // Pass the current dashboard frame
-            new RequestStatementController(statementView, customer, view.getFrame());
-            view.getFrame().setVisible(false); // hide dashboard while in statement view
+            new RequestStatementController(statementView, customer, this, reportService);
+            view.getFrame().setVisible(false);
         });
 
         // Back to Welcome Screen
-        view.backBtn.addActionListener(e -> {
-            new WelcomeScreenView();
+        view.addBackBtnListener(e -> {
+            WelcomeScreenView welcomeView = new WelcomeScreenView();
+            new WelcomeScreenController(welcomeView, userService, adminService, reportService);
             view.getFrame().dispose();
         });
     }
 
-    // Refresh the dashboard after a transaction
     public void refreshBalance() {
         BigDecimal updatedBalance = customer.getAccount().getBalance();
         view.setBalance(updatedBalance);
     }
 
-    // Show dashboard again
     public void showDashboard() {
         refreshBalance();
         view.getFrame().setVisible(true);

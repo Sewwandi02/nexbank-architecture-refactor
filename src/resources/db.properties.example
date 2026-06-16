@@ -1,0 +1,6 @@
+# NEXBANK Database Properties Template
+# Rename this file to db.properties and set your configuration parameters
+
+db.url=jdbc:sqlserver://localhost;databaseName=bank_db;encrypt=true;trustServerCertificate=true
+db.username=YOUR_DB_USER
+db.password=YOUR_DB_PASSWORD

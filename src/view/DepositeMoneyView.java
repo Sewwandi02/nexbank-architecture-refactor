@@ -2,12 +2,13 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class DepositeMoneyView extends BaseView {
 
-    public JTextField amountField = new JTextField();
-    public JButton depositBtn = new JButton("Deposit");
-    public JButton backBtn = new JButton("Back");
+    private final JTextField amountField = new JTextField();
+    private final JButton depositBtn = new JButton("Deposit");
+    private final JButton backBtn = new JButton("Back");
 
     public DepositeMoneyView() {
         super("Deposit Money");
@@ -44,5 +45,16 @@ public class DepositeMoneyView extends BaseView {
         mainPanel.add(Box.createVerticalStrut(15));
         mainPanel.add(backBtn);
     }
-}
 
+    public String getAmountText() {
+        return amountField.getText().trim();
+    }
+
+    public void addDepositBtnListener(ActionListener l) {
+        depositBtn.addActionListener(l);
+    }
+
+    public void addBackBtnListener(ActionListener l) {
+        backBtn.addActionListener(l);
+    }
+}

@@ -2,43 +2,42 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class LoginView extends BaseView {
 
-    public JPanel mainContainer;
-    public CardLayout cardLayout;
+    private JPanel mainContainer;
+    private CardLayout cardLayout;
 
-    public JTextField loginEmailField;
-    public JPasswordField loginPassField;
-    public JButton loginBtn;
-    public JButton regLink;
+    private JTextField loginEmailField;
+    private JPasswordField loginPassField;
+    private JButton loginBtn;
+    private JButton regLink;
 
-    public JTextField regNameField;
-    public JTextField regNicField;
-    public JTextField regEmailField;
-    public JTextField regUserField;
-    public JTextField regAddressField;
-    public JTextField regAccNoField;
-    public JPasswordField regPassField;
-    public JButton registerBtn;
-    public JButton backBtn;
+    private JTextField regNameField;
+    private JTextField regNicField;
+    private JTextField regEmailField;
+    private JTextField regUserField;
+    private JTextField regAddressField;
+    private JTextField regAccNoField;
+    private JPasswordField regPassField;
+    private JButton registerBtn;
+    private JButton backBtn;
 
     public LoginView() {
         super("NEXBANK - Authentication");
         initializeComponents();
 
-
-        regLink.addActionListener(e -> cardLayout.show(mainContainer, "REGISTER"));
-        backBtn.addActionListener(e -> cardLayout.show(mainContainer, "LOGIN"));
+        regLink.addActionListener(e -> showRegisterCard());
+        backBtn.addActionListener(e -> showLoginCard());
     }
 
     @Override
     protected void initializeComponents() {
-
         cardLayout = new CardLayout();
 
         mainContainer = new JPanel(cardLayout) {
-            private Image backgroundImage = new ImageIcon(getClass().getResource("/resources/hero.png")).getImage();
+            private final Image backgroundImage = new ImageIcon(getClass().getResource("/resources/hero.png")).getImage();
 
             @Override
             protected void paintComponent(Graphics g) {
@@ -79,7 +78,7 @@ public class LoginView extends BaseView {
         styleTextField(loginPassField, "Password");
 
         loginBtn = new JButton("Login");
-        styleButton(loginBtn, 180, 50); // use BaseView styling
+        styleButton(loginBtn, 180, 50);
 
         JPanel footer = new JPanel();
         footer.setOpaque(false);
@@ -177,12 +176,33 @@ public class LoginView extends BaseView {
         field.setAlignmentX(Component.CENTER_ALIGNMENT);
     }
 
-    public JButton getLoginBtn() { return loginBtn; }
-    public JButton getRegLink() { return regLink; }
-    public JButton getRegisterBtn() { return registerBtn; }
-    public JButton getBackBtn() { return backBtn; }
+    // Navigation methods
+    public void showLoginCard() {
+        cardLayout.show(mainContainer, "LOGIN");
+    }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new LoginView().show());
+    public void showRegisterCard() {
+        cardLayout.show(mainContainer, "REGISTER");
+    }
+
+    // Accessors
+    public String getLoginEmail() { return loginEmailField.getText().trim(); }
+    public String getLoginPassword() { return new String(loginPassField.getPassword()).trim(); }
+
+    public String getRegName() { return regNameField.getText().trim(); }
+    public String getRegNic() { return regNicField.getText().trim(); }
+    public String getRegEmail() { return regEmailField.getText().trim(); }
+    public String getRegUser() { return regUserField.getText().trim(); }
+    public String getRegAddress() { return regAddressField.getText().trim(); }
+    public String getRegAccNo() { return regAccNoField.getText().trim(); }
+    public String getRegPassword() { return new String(regPassField.getPassword()).trim(); }
+
+    // Listener bindings
+    public void addLoginBtnListener(ActionListener listener) {
+        loginBtn.addActionListener(listener);
+    }
+
+    public void addRegisterBtnListener(ActionListener listener) {
+        registerBtn.addActionListener(listener);
     }
 }

@@ -1,23 +1,26 @@
 package controller;
 
 import model.Customer;
-import services.UserService;
-import view.*;
+import services.IUserService;
+import services.IAdminService;
+import services.IReportService;
+import view.TransferMoneyView;
 
 import javax.swing.*;
 import java.math.BigDecimal;
 
 public class TransferMoneyController {
 
-    private TransferMoneyView view;
-    private Customer customer;
-    private UserService userService;
-    private CustomerDashboardController dashboardController;
+    private final TransferMoneyView view;
+    private final Customer customer;
+    private final IUserService userService;
+    private final CustomerDashboardController dashboardController;
 
-    public TransferMoneyController(TransferMoneyView view, Customer customer, CustomerDashboardController dashboardController) {
+    public TransferMoneyController(TransferMoneyView view, Customer customer, CustomerDashboardController dashboardController,
+                                   IUserService userService, IAdminService adminService, IReportService reportService) {
         this.view = view;
         this.customer = customer;
-        this.userService = new UserService();
+        this.userService = userService;
         this.dashboardController = dashboardController;
 
         initializeActions();
@@ -26,10 +29,9 @@ public class TransferMoneyController {
     }
 
     private void initializeActions() {
-
-        view.transferBtn.addActionListener(e -> {
-            String receiverAcc = view.accountField.getText().trim();
-            String amountText = view.amountField.getText().trim();
+        view.addTransferBtnListener(e -> {
+            String receiverAcc = view.getReceiverAccountNumber();
+            String amountText = view.getAmountText();
 
             if (receiverAcc.isEmpty() || amountText.isEmpty()) {
                 JOptionPane.showMessageDialog(view.getFrame(), "Please fill all fields");
@@ -38,21 +40,13 @@ public class TransferMoneyController {
 
             try {
                 BigDecimal amount = new BigDecimal(amountText);
-
-                // Call UserService to transfer money
                 boolean success = userService.transfer(customer, receiverAcc, amount);
 
                 if (success) {
                     JOptionPane.showMessageDialog(view.getFrame(),
                             "Transfer Successful\nNew Balance: " + customer.getAccount().getBalance());
-
-                    // Close Transfer window
                     view.getFrame().dispose();
-
-                    // Reopen dashboard with updated balance
-                    CustomerDashboardView dashboardView = new CustomerDashboardView();
-                    new CustomerDashboardController(dashboardView, customer);
-
+                    dashboardController.showDashboard();
                 } else {
                     JOptionPane.showMessageDialog(view.getFrame(), "Transfer failed (DB error or invalid receiver)");
                 }
@@ -64,11 +58,9 @@ public class TransferMoneyController {
             }
         });
 
-        view.backBtn.addActionListener(e -> {
+        view.addBackBtnListener(e -> {
             view.getFrame().dispose();
-            // Reopen dashboard without making a transfer
-            CustomerDashboardView dashboardView = new CustomerDashboardView();
-            new CustomerDashboardController(dashboardView, customer);
+            dashboardController.showDashboard();
         });
     }
 }

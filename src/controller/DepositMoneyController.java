@@ -1,7 +1,7 @@
 package controller;
 
 import model.Customer;
-import services.UserService;
+import services.IUserService;
 import view.DepositeMoneyView;
 
 import javax.swing.*;
@@ -9,15 +9,15 @@ import java.math.BigDecimal;
 
 public class DepositMoneyController {
 
-    private DepositeMoneyView view;
-    private Customer customer;
-    private UserService userService;
-    private CustomerDashboardController dashboardController;
+    private final DepositeMoneyView view;
+    private final Customer customer;
+    private final IUserService userService;
+    private final CustomerDashboardController dashboardController;
 
-    public DepositMoneyController(DepositeMoneyView view, Customer customer, CustomerDashboardController dashboardController) {
+    public DepositMoneyController(DepositeMoneyView view, Customer customer, CustomerDashboardController dashboardController, IUserService userService) {
         this.view = view;
         this.customer = customer;
-        this.userService = new UserService();
+        this.userService = userService;
         this.dashboardController = dashboardController;
 
         initializeActions();
@@ -26,8 +26,8 @@ public class DepositMoneyController {
     }
 
     private void initializeActions() {
-        view.depositBtn.addActionListener(e -> {
-            String amountText = view.amountField.getText().trim();
+        view.addDepositBtnListener(e -> {
+            String amountText = view.getAmountText();
 
             if (amountText.isEmpty()) {
                 JOptionPane.showMessageDialog(view.getFrame(), "Please enter an amount");
@@ -36,19 +36,13 @@ public class DepositMoneyController {
 
             try {
                 BigDecimal amount = new BigDecimal(amountText);
-
                 boolean success = userService.deposit(customer, amount);
 
                 if (success) {
                     JOptionPane.showMessageDialog(view.getFrame(),
                             "Deposit Successful\nNew Balance: " + customer.getAccount().getBalance());
-
-                    // Close deposit window
                     view.getFrame().dispose();
-
-                    // Refresh and show dashboard
                     dashboardController.showDashboard();
-
                 } else {
                     JOptionPane.showMessageDialog(view.getFrame(), "Deposit failed (DB error)");
                 }
@@ -60,9 +54,9 @@ public class DepositMoneyController {
             }
         });
 
-        view.backBtn.addActionListener(e -> {
+        view.addBackBtnListener(e -> {
             view.getFrame().dispose();
-            dashboardController.showDashboard(); // return to dashboard without deposit
+            dashboardController.showDashboard();
         });
     }
 }

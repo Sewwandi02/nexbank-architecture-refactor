@@ -2,11 +2,12 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class WelcomeScreenView extends BaseView {
 
-    private JButton customerBtn = new JButton("Customer Login");
-    private JButton adminBtn = new JButton("Admin Portal");
+    private final JButton customerBtn = new JButton("Customer Login");
+    private final JButton adminBtn = new JButton("Admin Portal");
 
     public WelcomeScreenView() {
         super("NEXBANK ENTERPRISE");
@@ -17,9 +18,9 @@ public class WelcomeScreenView extends BaseView {
     protected void initializeComponents() {
         mainPanel.setLayout(new BorderLayout());
 
-        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0)); // flush left & top
+        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         header.setOpaque(false);
-        header.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0)); // no padding at all
+        header.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
 
         JLabel logoMain = new JLabel("NEXBANK");
         logoMain.setFont(new Font("SansSerif", Font.BOLD, 32));
@@ -41,7 +42,7 @@ public class WelcomeScreenView extends BaseView {
         JPanel heroContent = new JPanel();
         heroContent.setLayout(new BoxLayout(heroContent, BoxLayout.Y_AXIS));
         heroContent.setOpaque(false);
-        heroContent.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0)); // minimal top gap
+        heroContent.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
         JLabel heroTitle1 = new JLabel("The Unified Platform for");
         heroTitle1.setFont(new Font("SansSerif", Font.BOLD, 48));
@@ -93,10 +94,11 @@ public class WelcomeScreenView extends BaseView {
         mainPanel.add(footer, BorderLayout.SOUTH);
     }
 
-    public JButton getCustomerBtn() { return customerBtn; }
-    public JButton getAdminBtn() { return adminBtn; }
+    public void addCustomerBtnListener(ActionListener listener) {
+        customerBtn.addActionListener(listener);
+    }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new WelcomeScreenView().show());
+    public void addAdminBtnListener(ActionListener listener) {
+        adminBtn.addActionListener(listener);
     }
 }

@@ -4,13 +4,14 @@ import model.Customer;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class TransferMoneyView extends BaseView {
 
-    public JTextField accountField = new JTextField();
-    public JTextField amountField = new JTextField();
-    public JButton transferBtn = new JButton("Transfer");
-    public JButton backBtn = new JButton("Back");
+    private final JTextField accountField = new JTextField();
+    private final JTextField amountField = new JTextField();
+    private final JButton transferBtn = new JButton("Transfer");
+    private final JButton backBtn = new JButton("Back");
 
     private Customer customer;
 
@@ -45,7 +46,7 @@ public class TransferMoneyView extends BaseView {
 
         JButton[] buttons = {transferBtn, backBtn};
         for (JButton btn : buttons) {
-            styleButton(btn, 200, 40); // BaseView styling
+            styleButton(btn, 200, 40);
         }
 
         mainPanel.add(Box.createVerticalStrut(40));
@@ -62,5 +63,21 @@ public class TransferMoneyView extends BaseView {
         mainPanel.add(backBtn);
 
         frame.setContentPane(mainPanel);
+    }
+
+    public String getReceiverAccountNumber() {
+        return accountField.getText().trim();
+    }
+
+    public String getAmountText() {
+        return amountField.getText().trim();
+    }
+
+    public void addTransferBtnListener(ActionListener l) {
+        transferBtn.addActionListener(l);
+    }
+
+    public void addBackBtnListener(ActionListener l) {
+        backBtn.addActionListener(l);
     }
 }

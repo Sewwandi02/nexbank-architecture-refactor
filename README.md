@@ -1,6 +1,6 @@
 # NEXBANK Enterprise - Architecture Modernization
 
-NEXBANK is a desktop banking application built with Java Swing and SQL Server. This project represents a comprehensive refactoring and modernization effort to transform a monolithic, tightly-coupled student project into an industry-standard, portfolio-ready codebase that demonstrates clean coding practices, modern design patterns, and SOLID principles.
+NEXBANK is a desktop banking application built with Java Swing and SQL Server. This project represents a comprehensive refactoring and modernization effort to transform a monolithic, tightly-coupled university course work project into an industry-standard codebase that demonstrates clean coding practices, modern design patterns, and SOLID principles.
 
 ## 🚀 Key Modernizations & Engineering Practices
 
